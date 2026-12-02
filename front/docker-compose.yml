@@ -9,7 +9,7 @@ services:
       USERS_API_URL: http://users-api:8080
       FIDELITY_API_URL: http://fidelity-api:8080
       STATISTIQUES_API_URL: http://statistiques-api:8080
-      COMMANDE_API_URL: http://commande-api:8080
+      COMMANDE_API_URL: http://commande-api:8080/api/commande
       CATALOGUE_API_URL: http://catalogue-api:8080
     networks: [network-mss]       # pas de base : seulement le réseau partagé
 
