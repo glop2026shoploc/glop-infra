@@ -1,0 +1,24 @@
+name: glop-proxy
+
+# Caddy : terminaison HTTPS devant la gateway.
+# Seul conteneur exposé sur le serveur (ports 80 et 443, voir compose.server.yaml).
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS manquant dans le .env}
+      CADDY_TLS: ${CADDY_TLS:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data        # certificats : les garder évite d'en redemander à chaque redémarrage
+      - caddy-config:/config
+    networks: [network-mss]
+
+networks:
+  network-mss:
+    external: true
+
+volumes:
+  caddy-data: {}
+  caddy-config: {}

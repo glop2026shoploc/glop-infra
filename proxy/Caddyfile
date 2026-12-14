@@ -1,0 +1,11 @@
+# Point d'entrée HTTPS de ShopLoc : reçoit tout le trafic et le transmet à la gateway.
+# Les deux valeurs viennent de proxy/.env :
+#   SITE_ADDRESS : nom de domaine du site (ou localhost en local)
+#   CADDY_TLS    : "internal" (certificat auto-signé) ou un email (certificat Let's Encrypt, renouvelé tout seul)
+# Avec un nom de domaine, Caddy redirige aussi automatiquement http:// vers https://.
+
+{$SITE_ADDRESS} {
+	tls {$CADDY_TLS}
+	encode gzip
+	reverse_proxy gateway:8080
+}
