@@ -9,15 +9,23 @@ services:
       SPRING_DATASOURCE_URL: ${DB_URL}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      GARAGE_ENDPOINT: ${GARAGE_ENDPOINT}
+      # Clé de signature des JWT : la même dans tous les services
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY manquant dans le .env}
+      GARAGE_ENDPOINT: http://catalogue-garage:3900
       GARAGE_ACCESS_KEY: ${GARAGE_ACCESS_KEY}
       GARAGE_SECRET_KEY: ${GARAGE_SECRET_KEY}
+      # Adresse du catalogue vue par le navigateur, pour les liens des photos produits (via la gateway)
+      CATALOGUE_PUBLIC_URL: ${CATALOGUE_PUBLIC_URL:-http://localhost:8080/api/catalogue}
+      # RabbitMQ n'est pas déployé (POC) : ne pas le compter dans /actuator/health
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
       LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://tempo:4318/v1/traces
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1.0
     depends_on:
       catalogue-db:
         condition: service_healthy
+      catalogue-garage:
+        condition: service_started
     networks: [catalogue-net, network-mss]
 
   catalogue-db:
@@ -34,10 +42,32 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    networks: [catalogue-net]   
+    networks: [catalogue-net]
+
+  # Stockage S3 des photos produits et des documents des commerces.
+  # Seul catalogue-api y accède (réseau privé catalogue-net) : le navigateur
+  # récupère les photos via GET /api/catalogue/images/{id}.
+  catalogue-garage:
+    image: dxflrs/garage:v2.4.1
+    restart: unless-stopped
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      # Clé d'accès S3 créée au premier démarrage, utilisée aussi par catalogue-api
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_ACCESS_KEY}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_SECRET_KEY}
+      GARAGE_DEFAULT_BUCKET: active
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET manquant dans le .env}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - catalogue-garage-meta:/var/lib/garage/meta
+      - catalogue-garage-data:/var/lib/garage/data
+    networks: [catalogue-net]
+
 networks:
   catalogue-net: {}           
   network-mss:
     external: true        
 volumes:
   catalogue-db-data: {}
+  catalogue-garage-meta: {}
+  catalogue-garage-data: {}
