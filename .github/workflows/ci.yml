@@ -1,0 +1,21 @@
+name: CI
+
+# glop-infra ne contient pas de code : rien à compiler ni à publier.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci / build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scripts shell (syntaxe)
+        run: bash -n up-local.sh down-local.sh up-server.sh

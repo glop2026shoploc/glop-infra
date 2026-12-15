@@ -1,0 +1,16 @@
+# Configuration de Garage (stockage S3) pour catalogue — un seul nœud.
+# Les secrets ne sont pas ici : GARAGE_RPC_SECRET et les clés S3 viennent du .env.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+metadata_auto_snapshot_interval = "6h"
+
+replication_factor = 1
+compression_level = 2
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"

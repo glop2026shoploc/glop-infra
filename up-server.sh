@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lance les microservices sur le SERVEUR (VM OpenStack) avec les images GHCR.
-# Seuls les services qui ont un compose.server.yaml exposent un port (aujourd'hui : la gateway, port 8080).
-# Les API, le front et les bases restent accessibles uniquement par le réseau Docker.
+# Seuls les services qui ont un compose.server.yaml exposent un port : aujourd'hui le proxy Caddy (80 et 443).
+# La gateway, les API, le front et les bases restent accessibles uniquement par le réseau Docker.
 #
 #   ./up-server.sh                 -> tous les services
 #   ./up-server.sh users commande  -> seulement ceux-là
@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SERVICES=(users fidelity statistiques commande catalogue front gateway)
+SERVICES=(users fidelity statistiques commande catalogue front gateway proxy)
 if [ $# -gt 0 ]; then SERVICES=("$@"); fi
 
 docker network inspect network-mss >/dev/null 2>&1 || docker network create network-mss

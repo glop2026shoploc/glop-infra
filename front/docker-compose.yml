@@ -5,12 +5,13 @@ services:
     image: ghcr.io/glop2026shoploc/front:${TAG:-latest}
     restart: unless-stopped
     environment:
+      # URL de base de chaque API
       # Appels faits côté serveur Next : noms des conteneurs sur network-mss
-      USERS_API_URL: http://users-api:8080
-      FIDELITY_API_URL: http://fidelity-api:8080
+      USERS_API_URL: http://users-api:8080/api/users
+      FIDELITY_API_URL: http://fidelity-api:8080/api/fidelity
       STATISTIQUES_API_URL: http://statistiques-api:8080
-      COMMANDE_API_URL: http://commande-api:8080
-      CATALOGUE_API_URL: http://catalogue-api:8080
+      COMMANDE_API_URL: http://commande-api:8080/api/commande
+      CATALOGUE_API_URL: http://catalogue-api:8080/api/catalogue
     networks: [network-mss]       # pas de base : seulement le réseau partagé
 
 networks:
