@@ -294,13 +294,13 @@ Cependant, un gros point noir reste la prise en compte des données existantes :
 ```mermaid
 flowchart LR
     E((Événement)) --> MU[Microservice Users<br/>Producteur] -- crée en base l'utilisateur --> DBU[[BDD <br> Users]]
-    Utilisateur -- consulte son compte --> F[Microservice Fidélité] -- crée et renvoie le compte --> DBF[Base de données fidélité]
-    Utilisateur -- consulte son portefeuille --> C[Microservice Commande] -- crée et renvoie le portefeuille client --> DBC[Base de données commandes]
+    Utilisateur -- gagne des points --> F[Microservice Fidélité] -- crée le compte --> DBF[Base de données fidélité]
+    Utilisateur -- recharge son portefeuille --> C[Microservice Commande] -- crée le portefeuille client --> DBC[Base de données commandes]
 ```
 
 ##### Description
 
-Au lieu de créer les données lors de la création de l'utilisateur, on va les créer lorsque l'utilisateur en a besoin. Exemple : lors de la création du client, rien n'est fait en dehors du service, mais lorsque l'utilisateur va vouloir consulter son compte fidélité pour la première fois, on va alors le créer. 
+Au lieu de créer les données lors de la création de l'utilisateur, on va les créer lorsque l'utilisateur en a besoin. Par exemple, à la création du client, rien n'est fait en dehors de users. Chez nous, le compte fidélité est créé au premier gain de points, avec la ville du token, et le porte-monnaie est créé à la première recharge.
 
 ##### Avantages
 
@@ -322,9 +322,9 @@ Au lieu de créer les données lors de la création de l'utilisateur, on va les 
     - [x] **Le micro-service users ne doit pas dépendre ni faire d'appel direct à un autre** :
         User n'est absolument pas impacté, tout est invisible pour lui, aucune opération n'est ajoutée.
     
-- [x] Qualité de code
-    - [x] **Le code doit rester lisible et simple à lire** : 
-          Le code métier est plus complexe, je dois anticiper plus d'éléments, si l'utilisateur veut recharger son compte je dois prendre en compte que je dois peut-être le créer, s'il veut le visualiser aussi.
+- [ ] Qualité de code
+    - [ ] **Le code doit rester lisible et simple à lire** : 
+          Le code métier est plus complexe, il faut anticiper plus de cas. Si l'utilisateur veut recharger son compte ou le consulter, il faut prévoir qu'il n'existe peut-être pas encore.
     
 
 - [x] Ajout simple et rapide de micro-services
@@ -334,7 +334,7 @@ Au lieu de créer les données lors de la création de l'utilisateur, on va les 
 
 - [x] Prise en compte de l'existant
     - [x] **Les données existantes doivent être prises en compte** :
-        Pas besoin de prendre l'existant, les données seront créées lorsque les clients se connecteront pour la première fois.
+        Pas besoin de prendre l'existant, les données seront créées quand les clients s'en serviront pour la première fois.
     
 
 ##### Conclusion
@@ -388,7 +388,7 @@ Cette méthode fonctionne de la façon suivante : lors de la création de l'util
 
 ##### Conclusion
 
-Cette solution n'est pas envisageable : plus le projet va évoluer, plus le micro-service users devra grossir pour prendre en compte tous les micro-services, ce qui n'est pas viable du tout.
+Pour les clients, nous écartons cette solution. Plus le projet va évoluer, plus users devra grossir pour appeler tous les micro-services concernés. Nous l'utilisons quand même pour l'inscription d'un commerçant, où users appelle catalogue pour créer le commerce (ADR-1). Là, il n'y a qu'un service à appeler, et si catalogue ne répond pas, l'inscription échoue.
 
 
 ### Solution Retenue par le groupe pour le prochain MVP :
