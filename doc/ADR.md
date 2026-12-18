@@ -1,6 +1,6 @@
 # Décisions d'architecture (ADR)
 
-La plupart de nos choix sont déjà justifiés dans le R2 (dossier de choix techniques rendu en GLOP), avec les alternatives qu'on a regardées. On ne les réécrit pas ici. Ce fichier garde les décisions prises après le R2, pendant le développement du MVP, dont certaines changent ce que le R2 avait prévu.
+La plupart de nos choix sont déjà justifiés dans le R2 (dossier de choix techniques rendu en GLOP présent dans le dossier `/doc/annexes/`), avec les alternatives qu'on a regardées. On ne les réécrit pas ici. Ce fichier garde les décisions prises après le R2, pendant le développement du MVP, dont certaines changent ce que le R2 avait prévu.
 
 ## Décisions déjà justifiées ailleurs
 
