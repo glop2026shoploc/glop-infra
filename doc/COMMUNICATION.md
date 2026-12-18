@@ -15,25 +15,25 @@ Chaque microservice fournit son _Open API_ qui regroupe l'ensemble des paths et 
 | fidelity     |  <code>http://localhost:8082/api/fidelity/swagger-ui/index.html</code>                                                                  |
 | statistiques             |    Pas encore développé                                                                |
 
-## Evenements
+## Événements
 
-La gestion des évènement n'a pas encore été développé sur nos micro-services, pour l'instant tous les échanges se font via des requêtes http synchrone. L'objectif est à termes de mettre en place la gestion d'évènement sur des actions pouvant dépendre de plusieurs micro-services.
+La gestion des évènements n'a pas encore été développée sur nos micro-services, pour l'instant tous les échanges se font via des requêtes http synchrones. L'objectif est à terme de mettre en place la gestion d'évènements sur des actions pouvant dépendre de plusieurs micro-services.
 
-En avançant dans nos développement nous avons identifié plusieurs évènement pouvant faire l'objet d'une mise en place d'une EDA : 
+En avançant dans nos développements nous avons identifié plusieurs évènements pouvant faire l'objet d'une mise en place d'une EDA : 
 
 - La création d'un utilisateur
 - Le paiement d'une commande
 
-Ces deux évènementw semblent pouvoir déclencher des actions de façon asynchrone. 
+Ces deux évènements semblent pouvoir déclencher des actions de façon asynchrone. 
 
 ### Création d'un utilisateur 
 
-La création d'un client se déroule dans le micro-service `users`. Un client a différents objets qui peuvent être lié à lui comme un portefeuille ou un compte fidélité, mais ces éléments se trouvent sur différents micro-services. La création du compte cependant ne requiert pas la création immédiate de ces éléments il est donc parfaitement envisageable de simplement demander au autres micro-services de créer les ressources sans attendre de réponse. 
-Le fait que le micro-service `users` n'ait pas attendre de retour permet de découpler la création des client du micro-service `users` des autres. Ainsi `users` ne pourrait qu'envoyer un message pouvant être reçu par n'importe quel micro-services (y compris lui même) via un Topic, cela permettant de ne pas bloquer le processus si un des différents micro-services n'est pas lancé ou encore de ne plus avoir a modifier `users` dès l'ajout d'un nouveau micro-service.  
+La création d'un client se déroule dans le micro-service `users`. Un client a différents objets qui peuvent être liés à lui comme un portefeuille ou un compte fidélité, mais ces éléments se trouvent sur différents micro-services. La création du compte cependant ne requiert pas la création immédiate de ces éléments, il est donc parfaitement envisageable de simplement demander aux autres micro-services de créer les ressources sans attendre de réponse. 
+Le fait que le micro-service `users` n'ait pas à attendre de retour permet de découpler la création des clients du micro-service `users` des autres. Ainsi `users` ne pourrait qu'envoyer un message pouvant être reçu par n'importe quel micro-service (y compris lui-même) via un Topic, cela permettant de ne pas bloquer le processus si un des différents micro-services n'est pas lancé ou encore de ne plus avoir à modifier `users` dès l'ajout d'un nouveau micro-service.  
 
 #### Contrat possible
 
-Pour l'instant les différents micro-services n'ont besoin que de l'identifiant du client et de son identifiant de ville une première version du contrat pourrait être : 
+Pour l'instant les différents micro-services n'ont besoin que de l'identifiant du client et de son identifiant de ville, une première version du contrat pourrait être : 
 
 ```json
 {
@@ -43,17 +43,17 @@ Pour l'instant les différents micro-services n'ont besoin que de l'identifiant 
 }
 ```
 
-Nous avons rajouté un l'identifiant de l'utilisateur en anticipation. Modifier le contrat pourrait s'avérer fastidieux nous préférons donc mettre un champ en plus qui pourrait s'avérer utile à l'avenir.
+Nous avons rajouté l'identifiant de l'utilisateur en anticipation. Modifier le contrat pourrait s'avérer fastidieux, nous préférons donc mettre un champ en plus qui pourrait s'avérer utile à l'avenir.
 Cela devrait permettre actuellement de créer un portefeuille au client à partir de l'id client et un compte fidélité à partir de l'identifiant client et de la ville. (Un compte fidélité pour un utilisateur pour une ville).
 
 ### Paiement 
 
-Actuellement le paiement d'une commande est en synchrone, hors il semble tout a fait envisageable de le passer en asynchrone. Lors du paiement un message s'envoi indiquant le paiement d'une commande avec l'identifiant de la commande, son montant et le moyen de paiement. Le micro service gérant le paiement se charge ensuite de vérifier que le solde est suffisant pour payer et renvoi un message en asynchrone pour valider ou refuser le paiement. 
-Cela permettrait nottament d'envoyer des notifications indiquant l'évolution du statut de la commande. En plus de cela, cette évolution simplifierai le code du micro-service de `commande` qui appelle actuellement le micro-service `fidelity` en cas de paiement par compte de fidélité ou lui même en cas de paiement par carte. Avec cette modification, il enverrai un appel pour demander le paiement sans distinction de type. 
+Actuellement le paiement d'une commande est en synchrone, or il semble tout à fait envisageable de le passer en asynchrone. Lors du paiement un message s'envoie indiquant le paiement d'une commande avec l'identifiant de la commande, son montant et le moyen de paiement. Le micro-service gérant le paiement se charge ensuite de vérifier que le solde est suffisant pour payer et renvoie un message en asynchrone pour valider ou refuser le paiement. 
+Cela permettrait notamment d'envoyer des notifications indiquant l'évolution du statut de la commande. En plus de cela, cette évolution simplifierait le code du micro-service de `commande` qui appelle actuellement le micro-service `fidelity` en cas de paiement par compte de fidélité ou lui-même en cas de paiement par carte. Avec cette modification, il enverrait un appel pour demander le paiement sans distinction de type. 
 
-**Cependant**, cela pourrait entrainer de nouvelles problématiques métier très impactantes. Les communications etant en asynchrone que ce passerait-il si la micro-services de fidélité n'est pas disponible lors du paiement, la commande reste en attente jusqu'au rédémarrage du micro-service `fidélity` pouvant entrainer un paiement de commande plusieurs heures après la commande. Ou dans le pire des cas si le micro-services de commande tombe entre la demande paiement et la validation. Le compte est débité mais la commande pas validé. 
+**Cependant**, cela pourrait entrainer de nouvelles problématiques métier très impactantes. Les communications étant en asynchrone, que se passerait-il si le micro-service de fidélité n'est pas disponible lors du paiement ? La commande reste en attente jusqu'au redémarrage du micro-service `fidelity`, pouvant entrainer un paiement de commande plusieurs heures après la commande. Ou dans le pire des cas si le micro-service de commande tombe entre la demande de paiement et la validation. Le compte est débité mais la commande pas validée. 
 
-**Pour cette décision, un ADR sera réalisé pour la préparation du MVP2 afin de déterminer si l'application de l'architecture EDA est réelement bénéfique au projet**
+**Pour cette décision, un ADR sera réalisé pour la préparation du MVP2 afin de déterminer si l'application de l'architecture EDA est réellement bénéfique au projet**
 
 #### Contrat 
 
@@ -70,15 +70,15 @@ Si la décision est validée, le contrat pourrait prendre la forme suivante :
 }
 ```
 
-Les identifiants `client`, `utilisateur` et de la `ville` pourrait être essentiel pour identifier le compte a débiter. 
-L'identifiant de la commande servira à mettre à jour le statut de la commande en renvoyant un message asynchrone après le controle.
-Le montant servira à debiter la bonne somme du compte.
-Le moyen de paiement servira a determiner si le micro-services recevant le message doit le traiter (Exemple : `commande` ne traitera pas un message avec un moyen de paiement marqué `FIDELITY`).
+Les identifiants `client`, `utilisateur` et de la `ville` pourraient être essentiels pour identifier le compte à débiter. 
+L'identifiant de la commande servira à mettre à jour le statut de la commande en renvoyant un message asynchrone après le contrôle.
+Le montant servira à débiter la bonne somme du compte.
+Le moyen de paiement servira à déterminer si le micro-service recevant le message doit le traiter (Exemple : `commande` ne traitera pas un message avec un moyen de paiement marqué `FIDELITY`).
 
 
 ## Gestion des erreurs
 
-Nous avons un ensemble d'erreurs métiers : 
+Nous avons un ensemble d'erreurs métier : 
 
 ### Users
 
@@ -89,10 +89,10 @@ Ce micro-service gère l’authentification, les comptes, les JWT et les rôles
 | AlreadyRegisterException    | lorsqu'un client est déjà inscrit avec l'adresse e-mail                                    | 409 Conflict    |
 | ShopAlreadyExistsException  | lorsqu'un commerçant est déjà inscrit avec le n° siret / email fournis                     | 409 Conflict    |
 | UnknownReferenceException   | affiche lorsqu'un client saisit une ville qui n'existe pas en base                         | 400 Bad Request |
-| CatalogueException          | lorsque le service Catalogue est injoignable                                              | 502 Gateway     |
+| CatalogueException          | lorsque le service Catalogue est injoignable                                              | 502 Bad Gateway |
 | CatalogueNotFoundException  | lorsqu'on ne trouve pas le commerçant en base                                                                                           | 404 Not Found   |
 | UserNotFoundException       | lorsque l'utilisateur est introuvable (pas de compte existant)                             | 404 Not Found   |
-| InvalidCredentialsException | lorsque l'utilisateur a fait une erreur de saisie sur ses identifiants e-mail/mot de passe | 401 Unauthorize |
+| InvalidCredentialsException | lorsque l'utilisateur a fait une erreur de saisie sur ses identifiants e-mail/mot de passe | 401 Unauthorized |
 
 
 ### Catalogue
