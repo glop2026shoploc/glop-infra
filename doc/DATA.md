@@ -1,12 +1,5 @@
 # DATA
 
-
-----
-
-[toc]
-
-----
-
 ## Contexte
 
 Notre projet ShoppingLocal est découpé en 5 microservices, et chaque microservices a sa propre base de données, afin d'avoir des microservices indépendants, mais également : 
