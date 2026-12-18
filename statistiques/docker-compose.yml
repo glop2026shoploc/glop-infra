@@ -3,7 +3,6 @@ name: glop-statistiques
 services:
   statistiques-api:
     image: ghcr.io/glop2026shoploc/statistiques:${TAG:-latest}
-    restart: unless-stopped
     environment:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://statistiques-db:5432/statistiques
@@ -16,7 +15,6 @@ services:
 
   statistiques-db:
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_DB: statistiques
       POSTGRES_USER: ${DB_USER}

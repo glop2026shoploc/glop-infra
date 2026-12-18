@@ -1,0 +1,25 @@
+name: glop-rabbitmq
+
+# Broker RabbitMQ partagé par tous les microservices (événements EDA).
+# Joignable depuis les conteneurs sur network-mss : rabbitmq:5672
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    hostname: rabbitmq   # le nom de nœud fixe garde les données d'un redémarrage à l'autre
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [network-mss]
+
+networks:
+  network-mss:
+    external: true
+volumes:
+  rabbitmq-data: {}

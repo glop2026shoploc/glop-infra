@@ -3,7 +3,6 @@ name: glop-gateway
 services:
   gateway:
     image: ghcr.io/glop2026shoploc/gateway:${TAG:-latest}
-    restart: unless-stopped
     environment:
       USERS_URL: http://users-api:8080
       FIDELITY_URL: http://fidelity-api:8080

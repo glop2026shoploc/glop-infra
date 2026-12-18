@@ -26,6 +26,7 @@ Lance **toute l'application glop** (microservices + bases de données + front) s
 
 - Chaque microservice a **son dossier**, avec **sa propre base PostgreSQL** et un **réseau privé** API ↔ BDD.
 - Les API (et le front) sont reliées par le réseau partagé **`network-mss`** et s'appellent par leur nom : `http://<service>-api:8080`.
+- Un **broker RabbitMQ partagé** (dossier `rabbitmq/`) transporte les événements entre services. Il est lancé en premier et joignable sur `network-mss` à l'adresse `rabbitmq:5672`.
 - Les images viennent de **GHCR** (`ghcr.io/glop2026shoploc/<service>`) : rien n'est compilé ici.
 
 ---
@@ -136,9 +137,11 @@ Les conteneurs ont `restart: unless-stopped` : s'ils tournent quand tu éteins t
 | commande | http://localhost:8084 | `localhost:5444` | `localhost:5435` |
 | catalogue | http://localhost:8085 | `localhost:5445` | `localhost:5436` |
 | front | http://localhost:3000 | — | — |
+| rabbitmq | AMQP `localhost:5672` — console http://localhost:15672 | — | — |
 
 - Ces ports ne sont ouverts **qu'en local** (fichiers `compose.local.yaml`, liés à `127.0.0.1`). En prod, rien n'est exposé directement.
 - Base de données (DBeaver, IntelliJ…) : utilisateur et mot de passe = ceux du `.env` du service.
+- RabbitMQ (console et applis lancées depuis l'IDE) : identifiants de `rabbitmq/.env`. Les services qui l'utilisent reprennent ces mêmes valeurs dans leur propre `.env` (`RABBITMQ_USER`, `RABBITMQ_PASSWORD`).
 - Entre conteneurs, les API s'appellent par leur nom : `http://users-api:8080`, `http://catalogue-api:8080`…
 
 ---
@@ -163,8 +166,8 @@ Les images de glop-infra contiennent le code de **`main`**, pas tes modification
 ### Cas le plus courant : ton service appelle les autres
 
 ```bash
-# 1. les autres services, version main
-./up-local.sh users fidelity statistiques commande
+# 1. les autres services, version main (+ le broker si ton service publie ou écoute des événements)
+./up-local.sh rabbitmq users fidelity statistiques commande
 
 # 2. ton service, depuis son repo
 cd ../catalogue
@@ -219,6 +222,7 @@ glop-infra/
 │   ├── .env.example            # modèle de configuration (commité)
 │   └── .env                    # ta configuration (NON commité)
 ├── fidelity/ statistiques/ commande/ catalogue/   # même structure
+├── rabbitmq/                   # broker de messages partagé (pas de base, pas d'API)
 └── front/
 ```
 

@@ -3,7 +3,6 @@ name: glop-fidelity
 services:
   fidelity-api:
     image: ghcr.io/glop2026shoploc/fidelity:${TAG:-latest}
-    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://fidelity-db:5432/fidelity
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
@@ -15,7 +14,6 @@ services:
 
   fidelity-db:
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_DB: fidelity
       POSTGRES_USER: ${DB_USER}

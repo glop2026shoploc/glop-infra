@@ -1,0 +1,5 @@
+services:
+  rabbitmq:
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP (applis lancées depuis l'IDE)
+      - "127.0.0.1:15672:15672"   # console d'administration

@@ -3,7 +3,6 @@ name: glop-catalogue
 services:
   catalogue-api:
     image: ghcr.io/glop2026shoploc/catalogue:${TAG:-latest}
-    restart: unless-stopped
     environment:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: ${DB_URL}
@@ -12,6 +11,10 @@ services:
       GARAGE_ENDPOINT: ${GARAGE_ENDPOINT}
       GARAGE_ACCESS_KEY: ${GARAGE_ACCESS_KEY}
       GARAGE_SECRET_KEY: ${GARAGE_SECRET_KEY}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://tempo:4318/v1/traces
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1.0
@@ -22,7 +25,6 @@ services:
 
   catalogue-db:
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_DB: catalogue
       POSTGRES_USER: ${DB_USER}

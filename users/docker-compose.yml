@@ -3,7 +3,6 @@ name: glop-users
 services:
   users-api:
     image: ghcr.io/glop2026shoploc/users:${TAG:-latest}
-    restart: unless-stopped
     environment:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://users-db:5432/users
@@ -16,7 +15,6 @@ services:
 
   users-db:
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_DB: users
       POSTGRES_USER: ${DB_USER}
