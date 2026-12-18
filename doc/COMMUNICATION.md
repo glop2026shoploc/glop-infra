@@ -110,26 +110,26 @@ Ce micro-service gère les produits, les commerçants, leurs horaires, lots, sto
 ### Commande
 Ce micro-service gère le panier, la réservation et le click & collect, le paiement et les QR-codes.
 
-| commande                                | Description                                                                                       | Statut                  | 
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------- | --- | --- |
-| PRODUCT_NOT_FOUND                       | Ce commerçant ne vend pas ce produit.                                                             | 404 Not Found           |     |     |
-| CART_ITEM_NOT_FOUND                     | Cet article n'est pas dans le panier.                                                             | 404 Not Found           |     |     |
-| PRODUCT_UNAVAILABLE                     | Le produit est en rupture de stock, ou le stock est insuffisant (« Il ne reste que N … »).        | 409 Conflict            |     |     |
-| CART_OTHER_SHOP                         | Le panier contient déjà des articles d'un autre commerçant.                                       | 409 Conflict            |     |     |
-| NOT_ENOUGH_WALLET                       | Le solde du portefeuille ne suffit pas pour payer le total.                                       | 409 Conflict            |     |     |
-| NOT_ENOUGH_POINTS                       | Le solde de points ne suffit pas pour payer en points.                                            | 409 Conflict            |     |     |
-| NOT_ENOUGH_POINTS                       | Fidelity a refusé le débit, parce que le solde a changé entre la vérification et le paiement.     | 409 Conflict            |     |     |
-| INVALID_REQUEST                         | La requête est invalide (le message dépend du cas).                                               | 400 Bad Request         |     |     |
-| INVALID_REQUEST                         | Le panier est vide.                                                                               | 400 Bad Request         |     |     |
-| INVALID_REQUEST                         | Un article du panier ne peut pas être payé en points.                                             | 400 Bad Request         |     |     |
-| CATALOGUE_UNAVAILABLE                   | Le service catalogue ne répond pas, donc la disponibilité des articles ne peut pas être vérifiée. | 503 Service Unavailable |     |     |
-| FIDELITY_UNAVAILABLE                    | Le service fidélité ne répond pas.                                                                | 503 Service Unavailable |     |     |
-| INVALID_REQUEST                         | Le corps JSON est illisible : « Requête invalide. »                                               | 400 Bad Request         |     |     |
-| DataIntegrityViolationException         | Le panier a été modifié en même temps : « réessayez ».                                            | 409 Conflict           |     |     |
-| ResponseStatusException (OrderService)  | La commande est introuvable.                                                                      | 404 Not Found         |     |     |
-| ResponseStatusException (WalletService) | Le montant rechargé est ≤ 0.                                                                      | 400 Bad Request       |     |     |
-| ResponseStatusException (WalletService) | La recharge ferait dépasser 200 € au portefeuille.                                                | 400 Bad Request       |     |     |
-| Non authentifié (SecurityConfig)        | Le JWT est absent ou invalide.                                                                    | 401 Unauthorized      |     |     |
+| commande                                | Description                                                                                       | Statut                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------- |
+| PRODUCT_NOT_FOUND                       | Ce commerçant ne vend pas ce produit.                                                             | 404 Not Found           |
+| CART_ITEM_NOT_FOUND                     | Cet article n'est pas dans le panier.                                                             | 404 Not Found           |
+| PRODUCT_UNAVAILABLE                     | Le produit est en rupture de stock, ou le stock est insuffisant (« Il ne reste que N … »).        | 409 Conflict            |
+| CART_OTHER_SHOP                         | Le panier contient déjà des articles d'un autre commerçant.                                       | 409 Conflict            |
+| NOT_ENOUGH_WALLET                       | Le solde du portefeuille ne suffit pas pour payer le total.                                       | 409 Conflict            |
+| NOT_ENOUGH_POINTS                       | Le solde de points ne suffit pas pour payer en points.                                            | 409 Conflict            |
+| NOT_ENOUGH_POINTS                       | Fidelity a refusé le débit, parce que le solde a changé entre la vérification et le paiement.     | 409 Conflict            |
+| INVALID_REQUEST                         | La requête est invalide (le message dépend du cas).                                               | 400 Bad Request         |
+| INVALID_REQUEST                         | Le panier est vide.                                                                               | 400 Bad Request         |
+| INVALID_REQUEST                         | Un article du panier ne peut pas être payé en points.                                             | 400 Bad Request         |
+| CATALOGUE_UNAVAILABLE                   | Le service catalogue ne répond pas, donc la disponibilité des articles ne peut pas être vérifiée. | 503 Service Unavailable |
+| FIDELITY_UNAVAILABLE                    | Le service fidélité ne répond pas.                                                                | 503 Service Unavailable |
+| INVALID_REQUEST                         | Le corps JSON est illisible : « Requête invalide. »                                               | 400 Bad Request         |
+| DataIntegrityViolationException         | Le panier a été modifié en même temps : « réessayez ».                                            | 409 Conflict           |
+| ResponseStatusException (OrderService)  | La commande est introuvable.                                                                      | 404 Not Found         |
+| ResponseStatusException (WalletService) | Le montant rechargé est ≤ 0.                                                                      | 400 Bad Request       |
+| ResponseStatusException (WalletService) | La recharge ferait dépasser 200 € au portefeuille.                                                | 400 Bad Request       |
+| Non authentifié (SecurityConfig)        | Le JWT est absent ou invalide.                                                                    | 401 Unauthorized      |
 
 ### Fidelity
 
