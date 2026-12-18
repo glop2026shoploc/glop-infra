@@ -1,7 +1,5 @@
 # COMMUNICATION
 
-[toc]
-
 ## Contexte
 
 
