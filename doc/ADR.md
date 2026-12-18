@@ -123,8 +123,6 @@ Les appels entre services utilisent les délais par défaut de Spring, sans retr
 2. ajouter Resilience4j, avec des retry sur les `GET` et un circuit breaker vers fidelity et catalogue ;
 3. faire passer le crédit des points par RabbitMQ.
 
-
-
 ## ADR-5 Mise en place d'une EDA pour la création des utilisateurs
 
 ### Contexte
@@ -132,7 +130,6 @@ Les appels entre services utilisent les délais par défaut de Spring, sans retr
 Notre application est décomposée en différents micro-services. Chaque micro-service a sa propre base de données.
 
 Au démarrage du projet, nous avons commencé par la création d'un compte client. 
-
 
 Puis le projet a évolué pour intégrer un compte fidélité lié au profil utilisateur sur un autre micro-service. 
 
@@ -204,12 +201,12 @@ Lors de la création d'un client, le micro-service envoie un message sur un topi
     
 - [x] Qualité de code
     - [x] **Le code doit rester lisible et simple à lire** : 
-       Le code de users reste lisible, seul un appel vers le topic est ajouté. Pour les autres micro-services, le code est lisible, il y a dans chaque micro-service un package d'entrée rabbitMq contenant un équivalent de contrôleur interceptant les messages du topic. **La partie migration de la donnée complexifie le code, mais n'impacte pas le code métier, elle est sur une parie à part côté configuration.**
+       Le code de users reste lisible, seul un appel vers le topic est ajouté. Pour les autres micro-services, le code est lisible, il y a dans chaque micro-service un package d'entrée rabbitMq contenant un équivalent de contrôleur interceptant les messages du topic. **La partie migration de la donnée complexifie le code, mais n'impacte pas le code métier, elle est sur une partie à part côté configuration.**
     
 
 - [x] Ajout simple et rapide de micro-services
     - [x] **L'ajout d'un micro-service dépendant de la création d'un utilisateur doit être simple et rapide et ne pas impacter les micro-services existants** : 
-    Pour ajouter un micro-service, il suffit de le connecter au topic et d'ajouter une ligne à la table de migration de Users. La compléxité sera à la connexion du premier micro service car il faudra dévélopper le module de migration.
+    Pour ajouter un micro-service, il suffit de le connecter au topic et d'ajouter une ligne à la table de migration de Users. La complexité sera à la connexion du premier micro-service, car il faudra développer le module de migration.
 
 
 - [x] Prise en compte de l'existant
@@ -316,33 +313,33 @@ Au lieu de créer les données lors de la création de l'utilisateur, on va les 
 
 - **Compatibilité** : Un problème de cette solution est qu'elle suppose que, lorsque l'utilisateur se connectera, il enverra les infos nécessaires à la création de ressource sur le micro-service appelé. Dans la plupart des cas, cela sera vrai : le client, lors de sa connexion, envoie par son token son identifiant, sa ville associée, ce qui est nécessaire à la création du compte. Cependant, si une information était manquante, il devrait alors appeler le micro-service **users**, ajoutant alors du couplage.<br> 
 - **Complexité du code** : Cette solution complexifie donc plus le code ; il faut penser à intégrer cette notion de création lors du premier appel sur les bons endpoints.
-- **Incohérence** : Si certains appels ne sont pas encore pris en compte, cela risque d'entrainer des erreurs. Exemple si la consultation d'un compte ne créer pas un compte l'utilisateur aura une erreur.
-- **Maintien dans le temps** : Plus le nombres d'endpoints vont augmenter plus la question de la maintenabilité se posera. Comment être sur que tous les développeurs sont au courant de cette règle et l'applique bien. 
+- **Incohérence** : Si certains appels ne sont pas encore pris en compte, cela risque d'entraîner des erreurs. Exemple : si la consultation d'un compte ne crée pas le compte, l'utilisateur aura une erreur.
+- **Maintien dans le temps** : Plus le nombre d'endpoints va augmenter, plus la question de la maintenabilité se posera. Comment être sûr que tous les développeurs sont au courant de cette règle et l'appliquent bien ?
 
 ##### Validation des Critères 
 
 - [x] Couplage faible entre les micro-services
     - [x] **Le micro-service users ne doit pas dépendre ni faire d'appel direct à un autre** :
-        User n'est absolument pas impacté tout est invisible pour lui aucunes opération n'est ajoutée.
+        User n'est absolument pas impacté, tout est invisible pour lui, aucune opération n'est ajoutée.
     
 - [x] Qualité de code
     - [x] **Le code doit rester lisible et simple à lire** : 
-          Le code métier est plus complexe, je dois anticiper plus d'éléments, si l'utilisateur veut recharger son compte je dois prendre en compte que je dois peut-être le créer, si il veut le visualiser aussi.
+          Le code métier est plus complexe, je dois anticiper plus d'éléments, si l'utilisateur veut recharger son compte je dois prendre en compte que je dois peut-être le créer, s'il veut le visualiser aussi.
     
 
 - [x] Ajout simple et rapide de micro-services
     - [x] **L'ajout d'un micro-service dépendant de la création d'un utilisateur doit être simple et rapide et ne pas impacter les micro-services existants** : 
-        L'ajout d'un micro services est la plus simple possible coté infrastructure mais légèrement plus complexe sur le développement et demande de voir en amont quel endpoint sont susceptible d'être appellé sans compte.
+        L'ajout d'un micro-service est le plus simple possible côté infrastructure, mais légèrement plus complexe sur le développement, et demande de voir en amont quels endpoints sont susceptibles d'être appelés sans compte.
 
 
 - [x] Prise en compte de l'existant
     - [x] **Les données existantes doivent être prises en compte** :
-        Pas besoin de prendre l'existant, les données seront créer lorsque les client se connecterons pour la première fois.
+        Pas besoin de prendre l'existant, les données seront créées lorsque les clients se connecteront pour la première fois.
     
 
 ##### Conclusion
 
-Cette méthode est envisageable, mais semble moins réaliste, et surtout sur du long terme : si à l'avenir d'autres objets métier autres que le client devenaient dépendants d'autres micro-services (comme actuellement entre compte fidélité et client), il faudrait d'autant plus de vérifications sur l'existance ou non d'une données.
+Cette méthode est envisageable, mais semble moins réaliste, et surtout sur du long terme : si à l'avenir d'autres objets métier autres que le client devenaient dépendants d'autres micro-services (comme actuellement entre compte fidélité et client), il faudrait d'autant plus de vérifications sur l'existence ou non d'une donnée.
 
 #### Appel http à la création
 
@@ -350,7 +347,7 @@ Cette méthode est envisageable, mais semble moins réaliste, et surtout sur du 
 flowchart LR
     E((Événement)) --> U[Microservice Users]
     U -- 1 - crée en base l'utilisateur --> DBU[[BDD <br> Users]]
-    U -- appel au microservice --> B[Microservice Fidélité] -- crée et renvoie le portefeuille client --> DBF[Base de données fidélité]
+    U -- appel au microservice --> B[Microservice Fidélité] -- crée et renvoie le compte de fidélité client --> DBF[Base de données fidélité]
     U -- appel au microservice --> C[Microservice Commande] -- crée et renvoie le portefeuille client --> DBC[Base de données commandes]
 ```
 
@@ -373,11 +370,11 @@ Cette méthode fonctionne de la façon suivante : lors de la création de l'util
 
 - [ ] Couplage faible entre les micro-services
     - [ ] **Le micro-service users ne doit pas dépendre ni faire d'appel direct à un autre** :
-        Le micro services est ultra dépendant des autres chaques modification du contrat d'un micro-service impactera users
+        Le micro-service est ultra dépendant des autres, chaque modification du contrat d'un micro-service impactera users
     
 - [x] Qualité de code
     - [x] **Le code doit rester lisible et simple à lire** : 
-          Le code métier est lisible, on voit bien quelles sont les conséquences de la création d'un utilisateur. Cependant le code va s'allourdir avec l'ajout de micro-services lié, il faudra rajouter des adapter en plus,...
+          Le code métier est lisible, on voit bien quelles sont les conséquences de la création d'un utilisateur. Cependant le code va s'alourdir avec l'ajout de micro-services liés, il faudra rajouter des adapters en plus...
     
 
 - [ ] Ajout simple et rapide de micro-services
@@ -396,5 +393,5 @@ Cette solution n'est pas envisageable : plus le projet va évoluer, plus le micr
 
 ### Solution Retenue par le groupe pour le prochain MVP :
 
-Aucunes décision n'a été encore validée, cependant la création à la volée est ce qui est appliqué actuellement, malgrès les problématique qui y sont lié.
-Le passage au requête http directe est exclu, cependant l'EDA mérite qu'on se penche dessus.
+Aucune décision n'a encore été validée, cependant la création à la volée est ce qui est appliqué actuellement, malgré les problématiques qui y sont liées.
+Le passage aux requêtes http directes est exclu, cependant l'EDA mérite qu'on se penche dessus.
